@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>清理雞屎收費系統 - 專業農務帳務管理</title>
+    <!-- Font Awesome for premium icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div>
+                <div class="brand-section">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-leaf text-accent"></i>
+                    </div>
+                    <div class="brand-name">
+                        <h2>農務收費系統</h2>
+                        <span>Chicken Manure Billing</span>
+                    </div>
+                    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+                
+                <ul class="nav-menu" id="nav-menu">
+                    <li class="nav-item active" data-tab="dashboard">
+                        <a class="nav-link">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>儀表板首頁</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-tab="records">
+                        <a class="nav-link">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span>清理紀錄明細</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-footer">
+                <p><i class="fa-regular fa-copyright"></i> 2026 雞屎清理收費系統</p>
+                <p style="font-size: 0.7rem; margin-top: 0.2rem; opacity: 0.7;">本地存儲安全保護中</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Panel -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h1 id="page-title">儀表板首頁</h1>
+                    <p id="page-subtitle">即時監控清理案件、帳款收付與欠款明細</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" id="btn-export-json" title="備份資料 (JSON)">
+                        <i class="fa-solid fa-download"></i>
+                        <span>備份</span>
+                    </button>
+                    <button class="btn btn-secondary" id="btn-import-json" title="還原資料 (JSON)">
+                        <i class="fa-solid fa-upload"></i>
+                        <span>還原</span>
+                    </button>
+                    <input type="file" id="import-file-input" style="display: none;" accept=".json">
+                    <button class="btn btn-secondary" id="btn-export-csv" title="導出 Excel CSV 報表">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>導出明細</span>
+                    </button>
+                    <button class="btn btn-accent" id="btn-add-record">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>新增清理紀錄</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Metrics Grid -->
+            <section class="metrics-grid">
+                <!-- Total Sales -->
+                <div class="metric-card total">
+                    <div class="metric-icon-wrapper">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3>總營業額</h3>
+                        <div class="metric-value" id="metric-total-sales">$0</div>
+                        <div class="metric-sub" id="metric-total-records">共 0 筆清理案</div>
+                    </div>
+                </div>
+                <!-- Total Bags -->
+                <div class="metric-card bags">
+                    <div class="metric-icon-wrapper">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3>清理總包數</h3>
+                        <div class="metric-value" id="metric-total-bags">0 包</div>
+                        <div class="metric-sub" id="metric-avg-bags">平均單次 0 包</div>
+                    </div>
+                </div>
+                <!-- Total Paid -->
+                <div class="metric-card paid">
+                    <div class="metric-icon-wrapper">
+                        <i class="fa-solid fa-cash-register"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3>已收金額</h3>
+                        <div class="metric-value" id="metric-total-paid">$0</div>
+                        <div class="metric-sub text-success" id="metric-paid-ratio">收款率: 0%</div>
+                    </div>
+                </div>
+                <!-- Total Arrears -->
+                <div class="metric-card arrears">
+                    <div class="metric-icon-wrapper">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                    </div>
+                    <div class="metric-info">
+                        <h3>總未收欠款</h3>
+                        <div class="metric-value text-danger" id="metric-total-arrears">$0</div>
+                        <div class="metric-sub text-danger" id="metric-arrears-records">欠款 0 筆</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Control Filter Panel -->
+            <section class="control-panel">
+                <div class="filters-grid">
+                    <div class="form-group">
+                        <label for="filter-search"><i class="fa-solid fa-magnifying-glass"></i> 關鍵字搜尋</label>
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-user-tag"></i>
+                            <input type="text" id="filter-search" class="form-control" placeholder="搜尋客戶名字、地點...">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-date-start"><i class="fa-solid fa-calendar-days"></i> 起始日期</label>
+                        <input type="date" id="filter-date-start" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-date-end"><i class="fa-solid fa-calendar-days"></i> 結束日期</label>
+                        <input type="date" id="filter-date-end" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="filter-status"><i class="fa-solid fa-funnel-dollar"></i> 付款狀態</label>
+                        <select id="filter-status" class="form-control">
+                            <option value="all">全部狀態</option>
+                            <option value="paid">已結清 (無欠款)</option>
+                            <option value="arrears">有欠款</option>
+                            <option value="none">完全未付款</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Table Record List -->
+            <section class="table-container">
+                <div class="table-header">
+                    <h3 id="table-title">最新清理收費明細</h3>
+                    <div class="table-actions">
+                        <span class="text-muted" style="font-size: 0.9rem;" id="filtered-count-display">共 0 筆紀錄</span>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>客戶名稱</th>
+                                <th>日期</th>
+                                <th>地點</th>
+                                <th>包數</th>
+                                <th>吊桶子</th>
+                                <th>總費用</th>
+                                <th>已付金額</th>
+                                <th>欠款金額</th>
+                                <th>狀態</th>
+                                <th style="width: 140px; text-align: center;">操作功能</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-table-body">
+                            <!-- Dynamically loaded rows -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- Empty State -->
+                    <div class="empty-state" id="table-empty-state" style="display: none;">
+                        <i class="fa-regular fa-folder-open"></i>
+                        <h4>暫無清理紀錄</h4>
+                        <p>點擊右上角的「新增清理紀錄」來建立您的第一筆收費帳款吧！</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Record Modal -->
+    <div class="modal-overlay" id="record-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-title">新增清理雞屎紀錄</h3>
+                <button class="modal-close" id="btn-close-modal">&times;</button>
+            </div>
+            <form id="record-form">
+                <input type="hidden" id="record-id">
+                <div class="modal-body">
+                    <div class="modal-grid-2">
+                        <div class="form-group">
+                            <label for="input-customer"><span class="text-danger">*</span> 客戶名字</label>
+                            <input type="text" id="input-customer" class="form-control" required placeholder="請輸入客戶姓名">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-date"><span class="text-danger">*</span> 清理日期</label>
+                            <input type="date" id="input-date" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.2rem;">
+                        <label for="input-location"><span class="text-danger">*</span> 清理地點</label>
+                        <input type="text" id="input-location" class="form-control" required placeholder="例如：一號雞舍、後山農場...">
+                    </div>
+
+                    <div class="modal-grid-2">
+                        <div class="form-group">
+                            <label for="input-bags"><span class="text-danger">*</span> 雞屎包數 (包)</label>
+                            <input type="number" id="input-bags" class="form-control" required min="1" placeholder="請輸入包數">
+                        </div>
+                        <div class="form-group" style="justify-content: flex-end;">
+                            <div class="switch-wrapper">
+                                <span>使用吊桶子服務</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="input-hoist">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details of hoist -->
+                    <div class="form-group" id="hoist-details-group" style="display: none; margin-bottom: 1.2rem;">
+                        <label for="input-hoist-desc">吊桶子備註 (選填)</label>
+                        <input type="text" id="input-hoist-desc" class="form-control" placeholder="例如：吊車吊掛二樓、吊桶次數等...">
+                    </div>
+
+                    <div class="modal-grid-2">
+                        <div class="form-group">
+                            <label for="input-fee"><span class="text-danger">*</span> 總費用金額 (元)</label>
+                            <input type="number" id="input-fee" class="form-control" required min="0" placeholder="請輸入應收金額">
+                        </div>
+                        <div class="form-group">
+                            <label for="input-paid"><span class="text-danger">*</span> 已收付款 (元)</label>
+                            <input type="number" id="input-paid" class="form-control" required min="0" placeholder="已支付多少金額">
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 0.5rem; background-color: var(--bg-main); padding: 0.8rem; border-radius: var(--radius-md);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600; color: var(--text-muted);">系統自動計算欠款：</span>
+                            <span id="calculated-arrears" style="font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--danger);">$0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel-modal">取消</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-record">儲存紀錄</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Preview Modal -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal-container" style="max-width: 550px;">
+            <div class="modal-header">
+                <h3>清理收據預覽</h3>
+                <button class="modal-close" id="btn-close-receipt-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="receipt-modal-body">
+                <!-- Receipt content will be generated here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-close-receipt">關閉</button>
+                <button class="btn btn-primary" id="btn-print-receipt">
+                    <i class="fa-solid fa-print"></i>
+                    <span>列印收據</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- JS Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
